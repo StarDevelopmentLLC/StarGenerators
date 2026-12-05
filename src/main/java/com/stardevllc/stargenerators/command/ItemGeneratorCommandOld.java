@@ -8,16 +8,15 @@ import com.stardevllc.minecraft.command.flags.type.PresenceFlag;
 import com.stardevllc.minecraft.command.params.*;
 import com.stardevllc.minecraft.itembuilder.ItemBuilder;
 import com.stardevllc.minecraft.plugin.ExtendedJavaPlugin;
-import com.stardevllc.minecraft.registry.PluginKey;
-import com.stardevllc.minecraft.registry.PluginRegisterer;
 import com.stardevllc.minecraft.smaterial.SMaterial;
+import com.stardevllc.registry.IRegister;
+import com.stardevllc.registry.holder.RegistryHolder;
 import com.stardevllc.stargenerators.model.ItemEntry;
 import com.stardevllc.stargenerators.model.ItemEntry.Flag;
 import com.stardevllc.stargenerators.model.ItemGenerator;
 import com.stardevllc.starcore.ItemBuilders;
 import com.stardevllc.starlib.objects.key.Key;
 import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.RegistryObject;
 import com.stardevllc.starlib.time.TimeFormat;
 import com.stardevllc.starlib.time.TimeParser;
 import org.bukkit.Bukkit;
@@ -75,15 +74,15 @@ public class ItemGeneratorCommandOld implements CommandExecutor, Listener {
         }
     }
     
-    private final PluginRegisterer<ItemGenerator> generatorRegisterer;
-    private final PluginRegisterer<ItemEntry> itemRegisterer;
+    private final IRegister<ItemGenerator> generatorRegister;
+    private final IRegister<ItemEntry> itemRegister;
     
     public ItemGeneratorCommandOld(ExtendedJavaPlugin plugin) {
         this.plugin = plugin;
         Bukkit.getServer().getPluginManager().registerEvents(this, plugin);
         
-        this.generatorRegisterer = PluginRegisterer.create(ITEM_GENERATORS, plugin);
-        this.itemRegisterer = PluginRegisterer.create(ITEMS, plugin);
+        this.generatorRegister = ITEM_GENERATORS.createRegister(plugin.getName());
+        this.itemRegister = ITEMS.createRegister(plugin.getName());
         
         this.cmdFlags = new CmdFlags(Flags.Create.SELECT, Flags.Create.INIT, Flags.Create.START);
         this.cmdParams = new CmdParams(Params.Item.ID, Params.Item.MATERIAL, Params.Item.COOLDOWN, Params.Item.INVULNERABLE, Params.Item.INVENTORY_PICKUP, Params.Item.PERSISTENT, Params.Item.MAX_COUNT, Params.Item.STACK_SIZE, Params.Item.KEEP_DATA);
@@ -136,7 +135,7 @@ public class ItemGeneratorCommandOld implements CommandExecutor, Listener {
                 return true;
             }
             
-            if (ITEM_GENERATORS.containsKey(PluginKey.of(plugin, args[1]))) {
+            if (ITEM_GENERATORS.containsKey(Keys.of(plugin, args[1]))) {
                 colors.coloredLegacy(sender, "&cA generator with that name already exists.");
                 return true;
             }
@@ -160,7 +159,7 @@ public class ItemGeneratorCommandOld implements CommandExecutor, Listener {
             Position pos1 = new Position(selection.getPos1().getBlockX(), selection.getPos1().getBlockY(), selection.getPos1().getBlockZ());
             Position pos2 = new Position(selection.getPos2().getBlockX(), selection.getPos2().getBlockY(), selection.getPos2().getBlockZ());
             
-            RegistryObject<ItemGenerator> generator = generatorRegisterer.register(args[1], new ItemGenerator(args[1], new ArrayList<>(), pos1, pos2));
+            RegistryHolder<ItemGenerator> generator = generatorRegister.register(args[1], new ItemGenerator(args[1], new ArrayList<>(), pos1, pos2));
             
             if (!generator.isPresent()) {
                 colors.coloredLegacy(sender, "&cFailed to register the new item generator");
@@ -208,19 +207,6 @@ public class ItemGeneratorCommandOld implements CommandExecutor, Listener {
             
             String genName = args[1].toLowerCase();
             ItemGenerator generator = ITEM_GENERATORS.get(genName);
-            
-            if (generator == null) {
-                List<Key> partialMatches = ITEM_GENERATORS.getPartial(genName);
-                if (partialMatches.size() == 1) {
-                    generator = ITEM_GENERATORS.get(partialMatches.getFirst());
-                } else if (partialMatches.size() > 1) {
-                    colors.coloredLegacy(sender, "&cMultiple Generators match the partial name: \"" + genName + "\"");
-                    for (Key gen : partialMatches) {
-                        colors.coloredLegacy(sender, " &8- &c" + gen);
-                    }
-                    return true;
-                }
-            }
             
             if (generator == null) {
                 colors.coloredLegacy(sender, "&cAn Item Generator with the id " + genName + " does not exist.");
@@ -402,7 +388,7 @@ public class ItemGeneratorCommandOld implements CommandExecutor, Listener {
             }
             
             //This will either register the item, or get an existing registration
-            RegistryObject<ItemEntry> item = itemRegisterer.register(id, new ItemEntry(itemBuilder));
+            RegistryHolder<ItemEntry> item = itemRegister.register(id, new ItemEntry(itemBuilder));
             ItemEntry itemEntry = item.get();
             
             if (generator.hasEntry(item.getKey())) {

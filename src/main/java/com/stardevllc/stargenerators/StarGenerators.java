@@ -1,10 +1,10 @@
 package com.stardevllc.stargenerators;
 
+import com.stardevllc.registry.HashRegistry;
+import com.stardevllc.registry.IRegistry;
 import com.stardevllc.stargenerators.model.*;
 import com.stardevllc.starlib.clock.ClockManager;
 import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.HashRegistry;
-import com.stardevllc.starlib.registry.IRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
@@ -17,25 +17,10 @@ public final class StarGenerators {
     
     private static JavaPlugin plugin;
     
-    @SuppressWarnings("rawtypes")
-    public static final IRegistry<Generator> REGISTRY = HashRegistry.newBuilder(Generator.class)
-            .withKey(Keys.of("stargenerators:generators"))
-            .asGlobal()
-            .checkPartialInGet()
-            .build();
+    public static final IRegistry<Generator<?>> REGISTRY = new HashRegistry<>(Keys.of("generators"), "Generators");
+    public static final IRegistry<ItemGenerator> ITEM_GENERATORS = REGISTRY.createChild(Keys.of("item"), "Item");
     
-    public static final IRegistry<ItemGenerator> ITEM_GENERATORS = HashRegistry.newBuilder(ItemGenerator.class)
-            .withKey(Keys.of("stargenerators:item_generators"))
-            .withParent(REGISTRY)
-            .checkPartialInGet()
-            .asGlobal()
-            .build();
-    
-    public static final IRegistry<ItemEntry> ITEMS = HashRegistry.newBuilder(ItemEntry.class)
-            .withKey(Keys.of("stargenerators:items"))
-            .asGlobal()
-            .checkPartialInGet()
-            .build();
+    public static final IRegistry<ItemEntry> ITEMS = new HashRegistry<>(Keys.of("items"), "Items");
     
     private static ClockManager clockManager;
     
