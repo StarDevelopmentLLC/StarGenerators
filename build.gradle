@@ -39,6 +39,8 @@ publishing {
 dependencies {
     compileOnly "org.spigotmc:spigot-api:${spigotVersion}"
     compileOnly "com.stardevllc:StarCore:${starcoreVersion}"
+    compileOnly "com.stardevllc:StarClock:${starclockVersion}"
+    compileOnly "com.stardevllc:StarBeans:${starbeansVersion}"
     compileOnly "de.tr7zw:item-nbt-api-plugin:${nbtapiVersion}"
 }
 

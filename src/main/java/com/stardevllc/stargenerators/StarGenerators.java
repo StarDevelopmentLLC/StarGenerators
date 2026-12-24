@@ -3,7 +3,7 @@ package com.stardevllc.stargenerators;
 import com.stardevllc.registry.HashRegistry;
 import com.stardevllc.registry.IRegistry;
 import com.stardevllc.stargenerators.model.*;
-import com.stardevllc.starlib.clock.ClockManager;
+import com.stardevllc.clock.ClockManager;
 import com.stardevllc.starlib.objects.key.Keys;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Item;
